@@ -1,8 +1,6 @@
 name: Systemic Asset Monitor
 
 on:
-  schedule:
-    - cron: '18 2 * * 6'  # UTC 周六 02:18 = 北京时间周六 10:18
   workflow_dispatch:
 
 jobs:
