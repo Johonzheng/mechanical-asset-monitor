@@ -117,7 +117,7 @@ def fetch_yf_data(item):
     
     if '.SS' in ticker or '.SZ' in ticker:
         sec_id = f"1.{clean_code}" if ticker.endswith('.SS') or clean_code.startswith(('5', '6')) else f"0.{clean_code}"
-        em_url = f"http://push2his.eastmoney.com/api/qt/stock/kline/get?secid={sec_id}&klt=101&fqt=1&end=20500101&lmt=100&fields1=f1,f2,f3&fields2=f51,f53,f54,f55"
+        em_url = f"http://push2his.eastmoney.com/api/qt/stock/kline/get?secid={sec_id}&klt=101&fqt=1&end=20500101&lmt=300&fields1=f1,f2,f3&fields2=f51,f53,f54,f55"
         try:
             res = requests.get(em_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
             if res.status_code == 200:
@@ -138,7 +138,7 @@ def fetch_yf_data(item):
 
         prefix = 'sh' if '.SS' in ticker else 'sz'
         tc = f"{prefix}{clean_code}"
-        url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={tc},day,,,100,qfq"
+        url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={tc},day,,,300,qfq"
         try:
             res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
             if res.status_code == 200:
@@ -162,7 +162,7 @@ def fetch_yf_data(item):
         try:
             yf_ticker = ticker
             if '.HK' in ticker and len(clean_code) == 5 and clean_code.startswith('0'): yf_ticker = f"{clean_code[1:]}.HK"
-            data = yf.Ticker(yf_ticker).history(period="1y", interval="1d", auto_adjust=True)
+            data = yf.Ticker(yf_ticker).history(period="2y", interval="1d", auto_adjust=True)
             if len(data) > 0:
                 aligned_df = align_to_last_friday(data)
                 if aligned_df is not None: return analyze_asset(aligned_df, item)
@@ -173,7 +173,7 @@ def fetch_yf_data(item):
             if '.HK' in ticker: target_codes = ['hk' + clean_code]
             else: target_codes = ['us' + str(ticker), 'us' + str(ticker).replace('-', '.'), 'us' + str(ticker).replace('-', '_'), 'us' + str(ticker).replace('-', '')]
             for tc in target_codes:
-                url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={tc},day,,,100,qfq"
+                url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={tc},day,,,300,qfq"
                 res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
                 if res.status_code == 200:
                     json_data = res.json()
@@ -191,7 +191,7 @@ def fetch_yf_data(item):
                             if aligned_df is not None: return analyze_asset(aligned_df, item)
         except: pass
         return None
-
+        
 def fetch_fund_data(item):
     clean_ticker = str(item['ticker']).replace('jj', '').strip()
     em_url = f"http://fund.eastmoney.com/pingzhongdata/{clean_ticker}.js"
@@ -220,7 +220,7 @@ def fetch_crypto_data(item):
     ticker = item['ticker']
     try:
         yf_symbol = str(ticker).upper().replace('/USDT', '-USD').replace('/USDC', '-USD')
-        data = yf.Ticker(yf_symbol).history(period="1y", interval="1d", auto_adjust=True)
+        data = yf.Ticker(yf_symbol).history(period="2y", interval="1d", auto_adjust=True)
         if len(data) > 0:
             aligned_df = align_to_last_friday(data)
             if aligned_df is not None: return analyze_asset(aligned_df, item)
